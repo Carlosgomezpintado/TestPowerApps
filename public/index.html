@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Power Apps Generator — Spec Builder</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">⚡</span>
+      <h1>Power Apps Generator</h1>
+    </div>
+    <div class="subtitle">Mockup v0 — Spec builder → Claude → Plan técnico personalizado</div>
+  </header>
+
+  <main>
+    <form id="specForm">
+
+      <section class="card">
+        <h2>1. Datos básicos de la app</h2>
+
+        <label>
+          <span>Nombre de la app</span>
+          <input type="text" name="appName" placeholder="ej. SecOps Hub" required />
+        </label>
+
+        <label>
+          <span>Tipo</span>
+          <select name="appType" required>
+            <option value="Canvas">Canvas app</option>
+            <option value="ModelDriven">Model-driven app</option>
+            <option value="PowerPages">Power Pages (portal externo)</option>
+            <option value="CodeApp">Code app (preview)</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Vertical / dominio</span>
+          <select name="vertical">
+            <option value="Security">Seguridad / SOC</option>
+            <option value="HR">HR / RR.HH.</option>
+            <option value="Finance">Finanzas</option>
+            <option value="Operations">Operaciones</option>
+            <option value="FieldService">Field service</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Retail">Retail / inventario</option>
+            <option value="Education">Educación</option>
+            <option value="Other">Otro</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>2. Tokens y entorno Power Platform</h2>
+        <p class="help">Estos tokens se guardan LOCALMENTE en tu navegador (localStorage) para cuando vayamos a desplegar. NO se envían a Claude.</p>
+
+        <label>
+          <span>Tenant ID (Microsoft Entra ID)</span>
+          <input type="text" name="tenantId" placeholder="00000000-0000-0000-0000-000000000000" />
+          <details class="hint"><summary>¿Cómo obtenerlo?</summary>
+            <p><a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a> → <b>Microsoft Entra ID</b> → <b>Overview</b> → copia <b>Tenant ID</b> (formato GUID).</p>
+          </details>
+        </label>
+
+        <label>
+          <span>Client ID / Application ID (AAD app)</span>
+          <input type="text" name="clientId" placeholder="00000000-0000-0000-0000-000000000000" />
+          <details class="hint"><summary>¿Cómo obtenerlo?</summary>
+            <p><b>portal.azure.com</b> → Entra ID → <b>App registrations</b> → <b>+ New registration</b> → name "powerapps-generator" → Register → copia <b>Application (client) ID</b>.</p>
+            <p>Permisos a añadir (API permissions): Dynamics CRM <code>user_impersonation</code>, Microsoft Graph <code>Sites.ReadWrite.All</code>, Power Platform API.</p>
+          </details>
+        </label>
+
+        <label>
+          <span>Client Secret</span>
+          <input type="password" name="clientSecret" placeholder="••••••••••••" autocomplete="off" />
+          <details class="hint"><summary>¿Cómo obtenerlo?</summary>
+            <p>En tu AAD app → <b>Certificates &amp; secrets</b> → <b>New client secret</b> → elige 24 meses → <b>Add</b> → copia inmediatamente el campo <b>Value</b> (solo se muestra una vez).</p>
+          </details>
+        </label>
+
+        <label>
+          <span>Environment URL (Dataverse)</span>
+          <input type="text" name="dataverseUrl" placeholder="https://orgXXXXXXXX.crm4.dynamics.com" />
+          <details class="hint"><summary>¿Cómo obtenerlo?</summary>
+            <p><a href="https://make.powerapps.com" target="_blank" rel="noopener">make.powerapps.com</a> → ⚙️ arriba derecha → <b>Session details</b> → copia <b>Instance url</b>.</p>
+          </details>
+        </label>
+
+        <label>
+          <span>SharePoint Site URL</span>
+          <input type="text" name="sharepointUrl" placeholder="https://tenant.sharepoint.com/sites/SiteName" />
+          <details class="hint"><summary>¿Cómo obtenerlo?</summary>
+            <p>Abre el site SharePoint donde quieras las listas y copia la URL hasta <code>/sites/&lt;sitename&gt;</code> (sin <code>/SitePages/</code>).</p>
+          </details>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>3. Data backends</h2>
+        <p class="help">Dónde se almacena la data de la app. Puedes marcar varios.</p>
+        <div class="grid">
+          <label class="chk"><input type="checkbox" name="backends" value="Dataverse" /> Dataverse (premium, security roles, audit)</label>
+          <label class="chk"><input type="checkbox" name="backends" value="SharePointLists" checked /> SharePoint Lists (gratis con M365)</label>
+          <label class="chk"><input type="checkbox" name="backends" value="SharePointLibraries" /> SharePoint Document Libraries (archivos)</label>
+          <label class="chk"><input type="checkbox" name="backends" value="SQL" /> SQL Server (Azure o on-prem)</label>
+          <label class="chk"><input type="checkbox" name="backends" value="AzureBlob" /> Azure Blob Storage</label>
+          <label class="chk"><input type="checkbox" name="backends" value="ExcelOneDrive" /> Excel (OneDrive)</label>
+          <label class="chk"><input type="checkbox" name="backends" value="Collection" /> Colección in-memory (solo runtime)</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Integraciones con otros productos</h2>
+        <div class="grid">
+          <label class="chk"><input type="checkbox" name="integrations" value="Teams" /> Microsoft Teams (notificaciones, tabs, bots)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="Outlook" /> Outlook (emails automáticos)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="AzureOpenAI" /> Azure OpenAI (LLM)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="AIBuilder" /> AI Builder (OCR, document intelligence)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="Graph" /> Microsoft Graph (usuarios, calendar, files)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="CustomConnector" /> Custom connector (API externa)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="PowerBI" /> Power BI embedded (dashboards)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="PowerPages" /> Power Pages (portal externo)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="Sentinel" /> Microsoft Sentinel (SIEM)</label>
+          <label class="chk"><input type="checkbox" name="integrations" value="CopilotStudio" /> Copilot Studio (agente conversacional)</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>5. Automatizaciones Power Automate</h2>
+        <p class="help">Marca los flows que quieres que acompañen a la app.</p>
+        <div class="grid">
+          <label class="chk"><input type="checkbox" name="flows" value="ApprovalWorkflow" /> Approval workflow (aprobaciones con Adaptive Card Teams)</label>
+          <label class="chk"><input type="checkbox" name="flows" value="ScheduledIngest" /> Ingesta externa programada (ej. CISA KEV, feeds API)</label>
+          <label class="chk"><input type="checkbox" name="flows" value="EmailNotifications" /> Notificaciones por email ante eventos</label>
+          <label class="chk"><input type="checkbox" name="flows" value="TeamsAdaptiveCards" /> Teams Adaptive Cards interactivos</label>
+          <label class="chk"><input type="checkbox" name="flows" value="DocArchive" /> Archivo de documentos a SharePoint</label>
+          <label class="chk"><input type="checkbox" name="flows" value="DesktopRPA" /> Desktop flow / RPA (automatización UI)</label>
+          <label class="chk"><input type="checkbox" name="flows" value="HTTPWebhook" /> Webhook HTTP (trigger externo)</label>
+          <label class="chk"><input type="checkbox" name="flows" value="DataversePlugin" /> Lógica tipo Dataverse plugin (pre/post operation)</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>6. Features de UX</h2>
+        <div class="grid">
+          <label class="chk"><input type="checkbox" name="features" value="ModularSidebar" checked /> Sidebar modular de navegación</label>
+          <label class="chk"><input type="checkbox" name="features" value="DarkTheme" checked /> Dark theme</label>
+          <label class="chk"><input type="checkbox" name="features" value="MobileResponsive" /> Mobile responsive</label>
+          <label class="chk"><input type="checkbox" name="features" value="Offline" /> Soporte offline (SaveData/LoadData)</label>
+          <label class="chk"><input type="checkbox" name="features" value="I18n" /> Multi-idioma (i18n)</label>
+          <label class="chk"><input type="checkbox" name="features" value="SearchFilter" checked /> Búsqueda + filtros</label>
+          <label class="chk"><input type="checkbox" name="features" value="KpiDashboard" /> Dashboard con KPIs</label>
+          <label class="chk"><input type="checkbox" name="features" value="RBAC" /> Role-based access control</label>
+          <label class="chk"><input type="checkbox" name="features" value="AuditTrail" /> Audit trail</label>
+          <label class="chk"><input type="checkbox" name="features" value="Accessibility" /> Accesibilidad WCAG 2.2 AA</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>7. Detalles personalizados</h2>
+        <p class="help">Describe libremente qué construimos, constraints, casos de uso, integraciones específicas no listadas arriba.</p>
+        <textarea name="details" rows="8" placeholder="Ej: App para el SOC que centralice CVE tracking, asset inventory, y runbooks IR. Integrar con feed CISA KEV diario. Dashboard debe mostrar top 10 CVEs críticos sin parchear. Acceso solo para grupo AAD 'SOC-Analysts'. No se usa Dataverse por licencia; usar SharePoint con límite 500 rows delegación. Notificar en Teams cuando entre CVE Critical nuevo..."></textarea>
+      </section>
+
+      <section class="actions">
+        <button type="button" id="saveTokensBtn">💾 Guardar tokens local</button>
+        <button type="button" id="loadTokensBtn">📂 Recuperar tokens</button>
+        <button type="submit" id="submitBtn">🚀 Generar plan con Claude</button>
+      </section>
+    </form>
+
+    <section id="output" class="card hidden">
+      <h2>Plan técnico generado</h2>
+      <div id="meta"></div>
+      <pre id="result"></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div>Power Apps Generator mockup · Claude API · <a href="https://github.com/Carlosgomezpintado/TestPowerApps" target="_blank" rel="noopener">repo</a></div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
