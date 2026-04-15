@@ -1,171 +1,146 @@
-# TestPowerApps — Power Apps Generator (mockup v0)
+# TestPowerApps — Spec Builder
 
-Aplicación web que captura spec de una Power App (checkboxes + detalles en texto libre + tokens del tenant) y la envía a Claude API. Claude devuelve un **plan técnico personalizado JSON** con arquitectura, data model, screens, flows, integraciones, Power Fx snippets, pasos de deploy y licensing notes.
+Static web app que captura los requisitos de una Power App (checkboxes + detalles libres + tokens del tenant) y **genera un markdown estructurado** que el maker copia y pega en Claude Code para que Claude genere la Power App completa (arquitectura, data model, screens, Power Fx, flows Power Automate, deployment steps).
 
-Primera pieza del pipeline hacia un generador completo de Power Apps.
+**Sin backend. Sin API key. Sin coste.** Todo corre en el navegador.
 
-## Stack
+## Flujo
 
-- **Backend**: Node.js 20+ + Express + TypeScript
-- **Frontend**: HTML + CSS + JS vanilla (sin frameworks, sin build frontend)
-- **LLM**: Claude via `@anthropic-ai/sdk` (modelo default `claude-sonnet-4-6`, configurable)
-- **Prompt caching**: system prompt cacheado con `cache_control: ephemeral` → segundo request del día reduce coste ~90%
+```
+maker
+  → rellena form (nombre, tipo, backends, integraciones, flows, features, detalles libres)
+  → guarda tokens en localStorage (opcional, para deploy futuro)
+  → click "Generar spec markdown"
+  → copia el MD generado
+  → pega en Claude Code
+  → Claude devuelve Power App (YAML source + solution + deploy steps)
+```
 
 ## Setup
 
-### 1. Instalar dependencias
+No hay setup. Es HTML+CSS+JS puro:
+
+### Opción 1 — Abrir directo
+
+Doble click en `index.html`. Se abre en el navegador. Funciona desde `file://`.
+
+### Opción 2 — Local dev server (recomendado)
+
+Si quieres evitar quirks de `file://` (ej. localStorage más estricto en algunos navegadores):
 
 ```bash
-cd C:\Users\carlo\Desktop\TestPowerApps
-npm install
+# Con Node
+rtk npx serve .
+
+# Con Python
+rtk python -m http.server 8000
+
+# Con cualquier static server
 ```
 
-### 2. Configurar API key de Anthropic
+Abre <http://localhost:3000> o el puerto que indique.
 
-```bash
-copy .env.example .env
-```
+### Opción 3 — GitHub Pages
 
-Edita `.env` y pega tu API key:
+El repo está listo para GitHub Pages:
 
-```
-ANTHROPIC_API_KEY=sk-ant-api03-...
-```
-
-Obtén la key en <https://console.anthropic.com/settings/keys>.
-
-### 3. Build + arrancar
-
-```bash
-npm run build
-npm start
-```
-
-O modo dev con hot reload:
-
-```bash
-npm run dev
-```
-
-Abre <http://localhost:3000>.
-
-## Uso
-
-1. Rellena el formulario en el navegador:
-   - Nombre + tipo + vertical de la app
-   - Tokens del tenant (Tenant ID, Client ID, Secret, Dataverse URL, SharePoint URL) — cada campo trae `¿Cómo obtenerlo?` con los pasos exactos
-   - Marca los backends de data (Dataverse / SharePoint Lists / SQL / etc.)
-   - Marca las integraciones (Teams / Outlook / AI Builder / Power BI / etc.)
-   - Marca los flows de Power Automate que quieres
-   - Marca las features de UX (sidebar modular, dark theme, offline, i18n, KPI dashboard, RBAC, audit)
-   - Escribe detalles libres en el textarea (caso de uso, constraints, integraciones particulares)
-
-2. Botón **💾 Guardar tokens local** — persiste los tokens en `localStorage` del navegador para próximas sesiones. No se envían al servidor ni a Claude.
-
-3. Botón **🚀 Generar plan con Claude** — envía el spec (sin tokens) a `/api/generate`, que llama a Claude y devuelve el plan JSON parseado.
-
-4. El plan aparece abajo con metadata (tokens usados, cache hits, tiempo).
-
-## Arquitectura
-
-```
-cliente (navegador)
-  ↓ POST /api/generate  (spec JSON, sin tokens)
-Express server
-  ↓ anthropic.messages.create(system=SYSTEM_PROMPT [cached], messages=[user])
-Claude API
-  ↓ plan JSON
-Express server
-  ↓ JSON response (plan + usage + raw)
-cliente → render
-```
-
-**Tokens del tenant** (Tenant ID, Client Secret, etc.) NUNCA se envían a Claude. Se almacenan solo en `localStorage` del cliente, para uso futuro cuando construyamos el deploy automatizado (ver roadmap).
-
-## Seguridad
-
-- `ANTHROPIC_API_KEY` vive en server `.env` (nunca en cliente).
-- Tokens Power Platform viven en `localStorage` cliente (nunca en server).
-- CSP / rate limiting no añadidos todavía (local dev). Para exponer a internet añadir reverse proxy + auth.
+1. Settings del repo → Pages → Source: `Deploy from a branch`
+2. Branch: `main` / folder: `/ (root)`
+3. Save → URL pública en ~1 min
 
 ## Estructura
 
 ```
 TestPowerApps/
-├── package.json
-├── tsconfig.json
-├── .env.example        copiar a .env y añadir API key
-├── .gitignore
-├── README.md           (este)
-├── src/
-│   └── server.ts       Express + Claude proxy
-└── public/
-    ├── index.html      formulario completo
-    ├── style.css       dark theme Fluent
-    └── app.js          submit → fetch → render
+├── index.html      Form completo (7 secciones)
+├── style.css       Dark theme Fluent (consistente con SecOps Hub)
+├── app.js          Vanilla JS: submit → build markdown → copy/download
+├── README.md       (este)
+└── .gitignore
 ```
 
-## Output schema (Claude devuelve este JSON)
+## Secciones del formulario
 
-```json
-{
-  "appName": "SecOps Hub",
-  "appType": "Canvas",
-  "architectureSummary": "...",
-  "referenceArchetype": "Custom",
-  "dataModel": [
-    { "storage": "SharePoint", "entityName": "CVEs", "displayName": "CVEs", "columns": [...] }
-  ],
-  "screens": [...],
-  "flows": [...],
-  "integrations": [...],
-  "powerFxSnippets": [...],
-  "deploymentSteps": [...],
-  "licensingNotes": "...",
-  "governanceWarnings": [...],
-  "rationale": "..."
-}
-```
+1. **Datos básicos** — nombre, tipo (Canvas/MDA/Pages/Code), vertical
+2. **Tokens Power Platform** — Tenant ID, Client ID, Secret, Dataverse URL, SharePoint URL (guardados en `localStorage`, **no** se incluyen en el markdown por seguridad)
+3. **Data backends** — checkboxes: Dataverse, SharePoint Lists/Libraries, SQL, Blob, Excel, Collection
+4. **Integraciones** — Teams, Outlook, Azure OpenAI, AI Builder, Graph, Custom Connectors, Power BI, Power Pages, Sentinel, Copilot Studio
+5. **Flows Power Automate** — Approval, Scheduled ingest, Email, Teams cards, Doc archive, RPA, HTTP webhook, Dataverse plugin
+6. **Features UX** — Sidebar, dark theme, mobile, offline, i18n, search, KPIs, RBAC, audit, a11y
+7. **Detalles personalizados** — textarea libre para casos de uso, constraints, integraciones no listadas
 
-## Roadmap
+## Markdown generado (ejemplo)
 
-- [x] **v0.1**: form + checkboxes + Claude API proxy + plan JSON output.
-- [ ] **v0.2**: render del plan en secciones UI (tablas, cards) en vez de JSON raw.
-- [ ] **v0.3**: botón "Export spec as markdown" (copiar al portapapeles o descargar).
-- [ ] **v0.4**: RAG contra el vault Obsidian (55 notas) — llamar al MCP `powerapps-mcp` desde el server para enriquecer el prompt con contexto específico.
-- [ ] **v0.5**: generar artefactos reales (not just plan):
-  - `.msapp` mínimo vía `pac canvas` + Power-Fx OSS validation
-  - `Solution.zip` con Customizations.xml generado
-  - Flow `definition.json` siguiendo schema WDL
-- [ ] **v0.6**: deploy zero-touch con los tokens capturados:
-  - Client credentials flow en server
-  - `pac solution import` programático
-  - Feedback de progreso al cliente
-- [ ] **v1.0**: UI completa con preview de screens, editor inline, versionado en Git, multi-spec.
+````markdown
+# Power App Spec — SecOps Hub
 
-## Obtener los tokens (referencia rápida)
+> Spec generado por TestPowerApps Spec Builder el 2026-04-15T...
+> Pégame este markdown en Claude Code y genero la Power App a partir de aquí.
+
+## 1. Datos básicos
+| Campo | Valor |
+|---|---|
+| Nombre | **SecOps Hub** |
+| Tipo | Canvas |
+| Vertical | Security |
+
+## 2. Data backends
+- [x] SharePoint Lists
+- [ ] Dataverse
+- ...
+
+## 3. Integraciones con otros productos
+- [x] Microsoft Teams
+- ...
+
+## 4. Automatizaciones Power Automate
+- [x] Ingesta externa programada
+- ...
+
+## 5. Features de UX
+- [x] Sidebar modular
+- ...
+
+## 6. Detalles personalizados
+App para el SOC que centralice CVE tracking...
+
+## 7. Output esperado de Claude Code
+1. Architecture summary + reference archetype
+2. Data model
+3. Screen list
+...
+````
+
+## Seguridad de tokens
+
+Los tokens del tenant (Tenant ID, Client Secret, URLs) viven en `localStorage` del navegador — **nunca** se suben al repo, nunca se incluyen en el markdown generado, nunca salen del dispositivo.
+
+Cuando vayamos a la fase de deploy zero-touch (roadmap v0.3+), los reutilizaremos local al pasar a la fase de `pac solution import` / PnP PowerShell.
+
+## Obtener los tokens (resumen)
 
 | Token | Dónde |
 |---|---|
 | **Tenant ID** | portal.azure.com → Entra ID → Overview |
 | **Client ID** | Entra ID → App registrations → New → Application (client) ID |
-| **Client Secret** | App registration → Certificates & secrets → New client secret → copiar Value inmediato |
+| **Client Secret** | App reg → Certificates & secrets → New client secret → copiar Value |
 | **Dataverse URL** | make.powerapps.com → ⚙️ → Session details → Instance url |
 | **SharePoint Site URL** | Abrir site → copiar URL hasta `/sites/<name>` |
-| **Anthropic API key** | console.anthropic.com → Settings → API keys → Create |
 
-## Dev tips
+## Roadmap
 
-- `npm run dev` = tsx watch hot reload
-- El modelo es configurable via `CLAUDE_MODEL` env var (default `claude-sonnet-4-6`). Para más calidad: `claude-opus-4-6`.
-- Ver consumo de tokens en `GET /api/health` o en el meta panel tras cada generación.
-- Prompt caching: el system prompt (>1024 tokens) se cachea 5 min → requests subsiguientes pagan ~10% del coste de input.
+- [x] **v0.1**: form + generador de markdown + copy/download.
+- [ ] **v0.2**: preview del markdown renderizado (no solo raw).
+- [ ] **v0.3**: botón "Ejecutar deploy" que usa los tokens guardados + `pac auth` / PnP PowerShell.
+- [ ] **v0.4**: guardar múltiples specs en localStorage con nombre (historial).
+- [ ] **v0.5**: importar spec desde `.md` existente (editar spec previo).
+- [ ] **v0.6**: validación de campos (ej. `Dataverse` marcado requiere licencia premium → warning).
+- [ ] **v0.7**: integración con el MCP `powerapps-mcp` para sugerir reference architecture del vault.
 
-## Troubleshooting
+## Contribuciones
 
-| Error | Causa | Fix |
-|---|---|---|
-| `Falta ANTHROPIC_API_KEY` | `.env` no existe o key vacía | Copiar `.env.example` → `.env` y pegar key real |
-| `500 /api/generate` en UI | Key inválida, rate limit, o model 404 | Mirar consola server; verificar key en console.anthropic.com |
-| `Plan` viene `null` | Claude devolvió markdown en vez de JSON puro | Revisar `raw` en la response; puede ser prompt tuning |
-| Puerto 3000 ocupado | otro server | `PORT=3001 npm start` |
+Este repo es el **punto de entrada** del pipeline Power Apps AI del proyecto. Otros componentes:
+
+- **Vault Obsidian** (`~/Desktop/PowerApps/`) — 60+ notas técnicas sobre ecosistema Power Platform
+- **MCP server** (`~/Desktop/powerapps-mcp/`) — expone el vault como contexto para Claude Code
+- **SecOps Hub** (`~/Desktop/secops-hub/`) — primera Power App piloto (canvas + SharePoint lists) construida para validar la metodología

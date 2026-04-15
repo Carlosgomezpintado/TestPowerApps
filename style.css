@@ -56,7 +56,7 @@ header {
   color: var(--text-muted);
   font-size: 12px;
   margin-top: 6px;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
 }
 
 main {
@@ -80,6 +80,20 @@ main {
   color: var(--text-primary);
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tag {
+  font-size: 10px;
+  background: var(--bg-tertiary);
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
 }
 
 .help {
@@ -130,6 +144,7 @@ textarea {
   resize: vertical;
   font-family: "SF Mono", Monaco, Consolas, monospace;
   font-size: 13px;
+  line-height: 1.5;
 }
 
 details.hint {
@@ -163,7 +178,7 @@ details.hint code {
   border-radius: 3px;
   font-family: "SF Mono", Monaco, Consolas, monospace;
   font-size: 11px;
-  color: #ffc400;
+  color: var(--warning);
 }
 
 .grid {
@@ -202,13 +217,17 @@ label.chk:has(input:checked) {
   background: rgba(0, 120, 212, 0.1);
 }
 
-.actions {
+.actions,
+.out-actions {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
   margin-top: 24px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
+
+.out-actions { justify-content: flex-start; margin-top: 0; }
 
 button {
   padding: 12px 24px;
@@ -253,20 +272,7 @@ button#submitBtn:hover:not(:disabled) {
 
 #output h2 { border-bottom: 1px solid var(--border); padding-bottom: 12px; }
 
-#meta {
-  font-family: "SF Mono", Monaco, Consolas, monospace;
-  font-size: 11px;
-  color: var(--text-muted);
-  padding: 8px 12px;
-  background: var(--bg-tertiary);
-  border-radius: 4px;
-  margin-bottom: 16px;
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-#result {
+#mdOutput {
   background: var(--code-bg);
   color: var(--text-primary);
   padding: 16px;
@@ -274,22 +280,15 @@ button#submitBtn:hover:not(:disabled) {
   font-family: "SF Mono", Monaco, Consolas, monospace;
   font-size: 12px;
   overflow-x: auto;
-  white-space: pre-wrap;
+  white-space: pre;
   line-height: 1.6;
   max-height: 700px;
-  overflow-y: auto;
   border: 1px solid var(--border);
 }
 
-.loading {
-  color: var(--warning);
-  animation: pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
+.flash-ok { color: var(--success) !important; }
+.flash-warn { color: var(--warning) !important; }
+.flash-err { color: var(--danger) !important; }
 
 footer {
   padding: 24px 40px;

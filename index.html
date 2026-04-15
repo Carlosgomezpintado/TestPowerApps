@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Power Apps Generator — Spec Builder</title>
-  <link rel="stylesheet" href="/style.css" />
+  <title>Power Apps Spec Builder</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
     <div class="brand">
       <span class="logo">⚡</span>
-      <h1>Power Apps Generator</h1>
+      <h1>Power Apps Spec Builder</h1>
     </div>
-    <div class="subtitle">Mockup v0 — Spec builder → Claude → Plan técnico personalizado</div>
+    <div class="subtitle">Rellena el form · Genera el spec en markdown · Pégalo en Claude Code · Recibe tu Power App</div>
   </header>
 
   <main>
@@ -53,8 +53,8 @@
       </section>
 
       <section class="card">
-        <h2>2. Tokens y entorno Power Platform</h2>
-        <p class="help">Estos tokens se guardan LOCALMENTE en tu navegador (localStorage) para cuando vayamos a desplegar. NO se envían a Claude.</p>
+        <h2>2. Tokens y entorno Power Platform <span class="tag">opcional, para deploy futuro</span></h2>
+        <p class="help">Estos tokens se guardan LOCALMENTE en tu navegador (localStorage) para cuando toque desplegar la app. <b>NO se incluyen en el markdown generado</b> (seguridad).</p>
 
         <label>
           <span>Tenant ID (Microsoft Entra ID)</span>
@@ -68,8 +68,8 @@
           <span>Client ID / Application ID (AAD app)</span>
           <input type="text" name="clientId" placeholder="00000000-0000-0000-0000-000000000000" />
           <details class="hint"><summary>¿Cómo obtenerlo?</summary>
-            <p><b>portal.azure.com</b> → Entra ID → <b>App registrations</b> → <b>+ New registration</b> → name "powerapps-generator" → Register → copia <b>Application (client) ID</b>.</p>
-            <p>Permisos a añadir (API permissions): Dynamics CRM <code>user_impersonation</code>, Microsoft Graph <code>Sites.ReadWrite.All</code>, Power Platform API.</p>
+            <p><b>portal.azure.com</b> → Entra ID → <b>App registrations</b> → <b>+ New registration</b> → name "powerapps-deployer" → Register → copia <b>Application (client) ID</b>.</p>
+            <p>Permisos API a añadir: Dynamics CRM <code>user_impersonation</code>, Microsoft Graph <code>Sites.ReadWrite.All</code>, Power Platform API.</p>
           </details>
         </label>
 
@@ -161,28 +161,33 @@
 
       <section class="card">
         <h2>7. Detalles personalizados</h2>
-        <p class="help">Describe libremente qué construimos, constraints, casos de uso, integraciones específicas no listadas arriba.</p>
-        <textarea name="details" rows="8" placeholder="Ej: App para el SOC que centralice CVE tracking, asset inventory, y runbooks IR. Integrar con feed CISA KEV diario. Dashboard debe mostrar top 10 CVEs críticos sin parchear. Acceso solo para grupo AAD 'SOC-Analysts'. No se usa Dataverse por licencia; usar SharePoint con límite 500 rows delegación. Notificar en Teams cuando entre CVE Critical nuevo..."></textarea>
+        <p class="help">Describe libremente qué construimos, constraints, casos de uso, integraciones específicas no listadas arriba. Si quieres automatizaciones Power Automate concretas, detállalas aquí (ej. "cuando se cree un CVE Critical, post Adaptive Card en canal Teams #soc-alerts").</p>
+        <textarea name="details" rows="10" placeholder="Ej: App para el SOC que centralice CVE tracking, asset inventory, y runbooks IR. Integrar con feed CISA KEV diario. Dashboard debe mostrar top 10 CVEs críticos sin parchear. Acceso solo para grupo AAD 'SOC-Analysts'. No se usa Dataverse por licencia; usar SharePoint con límite 500 rows delegación. Notificar en Teams cuando entre CVE Critical nuevo. Flow Power Automate que scheduleado cada 24h ingeste CISA KEV JSON y haga upsert en la lista CVEs..."></textarea>
       </section>
 
       <section class="actions">
         <button type="button" id="saveTokensBtn">💾 Guardar tokens local</button>
         <button type="button" id="loadTokensBtn">📂 Recuperar tokens</button>
-        <button type="submit" id="submitBtn">🚀 Generar plan con Claude</button>
+        <button type="button" id="clearBtn">🔄 Limpiar form</button>
+        <button type="submit" id="submitBtn">📝 Generar spec markdown</button>
       </section>
     </form>
 
     <section id="output" class="card hidden">
-      <h2>Plan técnico generado</h2>
-      <div id="meta"></div>
-      <pre id="result"></pre>
+      <h2>Spec generado (markdown)</h2>
+      <p class="help">Copia este markdown y pégalo a Claude Code — se encarga de generar la Power App.</p>
+      <div class="out-actions">
+        <button type="button" id="copyBtn">📋 Copiar al portapapeles</button>
+        <button type="button" id="downloadBtn">⬇️ Descargar .md</button>
+      </div>
+      <textarea id="mdOutput" rows="30" spellcheck="false"></textarea>
     </section>
   </main>
 
   <footer>
-    <div>Power Apps Generator mockup · Claude API · <a href="https://github.com/Carlosgomezpintado/TestPowerApps" target="_blank" rel="noopener">repo</a></div>
+    <div>Power Apps Spec Builder · static site · <a href="https://github.com/Carlosgomezpintado/TestPowerApps" target="_blank" rel="noopener">repo</a></div>
   </footer>
 
-  <script src="/app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
